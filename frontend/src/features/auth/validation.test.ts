@@ -78,3 +78,34 @@ describe('firstErrorField', () => {
     expect(firstErrorField({})).toBeNull();
   });
 });
+
+describe('validateAuthFields: регистрация по правилам бэка', () => {
+  it('имя с недопустимыми символами отклоняется', () => {
+    expect(validateAuthFields({ login: 'bad!name' }, 'register').login).toBe(
+      'Логин: только буквы, цифры и символы «_» и «-».',
+    );
+    expect(validateAuthFields({ login: 'bad:name' }, 'register').login).toBe(
+      'Логин: только буквы, цифры и символы «_» и «-».',
+    );
+  });
+
+  it('кириллица, латиница, цифры, «_» и «-» допустимы', () => {
+    expect(validateAuthFields({ login: 'Александра_1-walker' }, 'register')).toEqual({});
+  });
+
+  it('пароль короче 5 символов отклоняется (domain/password.go)', () => {
+    expect(
+      validateAuthFields({ login: 'walker', email: 'a@b.ru', password: '123' }, 'register')
+        .password,
+    ).toBe('Пароль должен быть не короче 5 символов.');
+  });
+
+  it('пароль ровно 5 символов проходит', () => {
+    expect(
+      validateAuthFields(
+        { login: 'walker', email: 'a@b.ru', password: '12345', consent: true },
+        'register',
+      ),
+    ).toEqual({});
+  });
+});

@@ -15,7 +15,12 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [values, setValues] = useState({ login: '', password: '' });
+  // после успешной регистрации (/register или лендинг) приходит почта:
+  // подставляем её как логин и приветствуем нового участника
+  const registeredLogin = (location.state as { registeredLogin?: string } | null)
+    ?.registeredLogin;
+
+  const [values, setValues] = useState({ login: registeredLogin ?? '', password: '' });
   const [errors, setErrors] = useState<{ login?: string; password?: string }>({});
   const [status, setStatus] = useState('');
   const [vkDialogOpen, setVkDialogOpen] = useState(false);
@@ -64,6 +69,11 @@ export function LoginPage() {
           С возвращением!
         </h1>
         <p>Войдите, чтобы выбрать свой маршрут.</p>
+        {registeredLogin ? (
+          <p className="form-status" role="status">
+            Аккаунт создан. Войдите, чтобы выбрать маршрут.
+          </p>
+        ) : null}
       </div>
 
       <VkButton onClick={() => setVkDialogOpen(true)} />

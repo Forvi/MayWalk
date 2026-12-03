@@ -1,10 +1,25 @@
 /**
- * Валидация форм — перенос src/auth-state.js из дизайн-макета.
- * Сообщения об ошибках сохранены дословно.
+ * Валидация форм. База — src/auth-state.js из дизайн-макета (тексты
+ * ошибок дизайнера сохранены дословно); правила регистрации
+ * синхронизированы с доменом Go-бэкенда (internal/user/domain):
+ *   name     — не пуст, без «:», только буквы/цифры/«_»/«-»
+ *              (unicode.IsLetter пропускает и кириллицу);
+ *   email    — формат, длина по руникам;
+ *   password — не короче 5 символов (бэк тоже так требует).
+ * Фронт — первичный фильтр; финальную проверку всегда делает сервер.
  */
 
 export function isValidEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
+}
+
+/** Правило имени из domain/name.go бэкенда. */
+export function isValidUserName(value: string): boolean {
+  const name = value.trim();
+  if (!name || name.includes(':')) {
+    return false;
+  }
+  return /^[\p{L}\p{N}_-]+$/u.test(name);
 }
 
 export type FieldErrors = Partial<Record<'login' | 'email' | 'password' | 'consent', string>>;
@@ -19,6 +34,9 @@ export type AuthFormValues = {
 /** Режим формы задаёт набор обязательных полей (как в макете). */
 export type AuthMode = 'login' | 'register' | 'recovery' | 'profile';
 
+/** Минимальная длина пароля — как в domain/password.go бэкенда. */
+export const MIN_PASSWORD_LENGTH = 5;
+
 export function validateAuthFields(values: AuthFormValues, mode: AuthMode): FieldErrors {
   const errors: FieldErrors = {};
   const { login, email, password, consent } = values;
@@ -26,6 +44,8 @@ export function validateAuthFields(values: AuthFormValues, mode: AuthMode): Fiel
   if (login !== undefined) {
     if (!login.trim()) {
       errors.login = 'Введите логин.';
+    } else if (mode === 'register' && !isValidUserName(login)) {
+      errors.login = 'Логин: только буквы, цифры и символы «_» и «-».';
     } else if (login.length > 50) {
       errors.login = 'Логин должен быть не длиннее 50 символов.';
     }
@@ -39,8 +59,12 @@ export function validateAuthFields(values: AuthFormValues, mode: AuthMode): Fiel
     }
   }
 
-  if (password !== undefined && !password) {
-    errors.password = 'Введите пароль.';
+  if (password !== undefined) {
+    if (!password) {
+      errors.password = 'Введите пароль.';
+    } else if (mode === 'register' && password.trim().length < MIN_PASSWORD_LENGTH) {
+      errors.password = 'Пароль должен быть не короче 5 символов.';
+    }
   }
 
   if (mode === 'register' && consent !== undefined && !consent) {

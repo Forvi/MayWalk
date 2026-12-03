@@ -2,16 +2,16 @@ import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { PassportLayout, VkButton } from '../PassportLayout';
-import { useAuth } from '../AuthContext';
 import { firstErrorField, validateAuthFields } from '../validation';
 import { PasswordField } from '../../../shared/components/PasswordField';
+import { apiRegisterUser } from '../registerApi';
 
 /**
- * «Регистрация» — форма из auth-views.js дизайн-макета (режим register).
- * Создаёт аккаунт, входит и переносит в личный кабинет.
+ * «Регистрация» — форма из auth-original-*.html дизайн-макета.
+ * Создаёт аккаунт через POST /user/register (201 не создаёт сессию —
+ * после успеха переводим на вход с подставленной почтой).
  */
 export function RegisterPage() {
-  const { register } = useAuth();
   const navigate = useNavigate();
 
   const [values, setValues] = useState({ login: '', email: '', password: '', consent: false });
@@ -22,6 +22,7 @@ export function RegisterPage() {
     consent?: string;
   }>({});
   const [status, setStatus] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [vkDialogOpen, setVkDialogOpen] = useState(false);
 
   const fieldRefs = {
@@ -41,7 +42,7 @@ export function RegisterPage() {
     setStatus('');
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setStatus('');
     const nextErrors = validateAuthFields(values, 'register');
@@ -50,17 +51,29 @@ export function RegisterPage() {
       focusField(firstErrorField(nextErrors));
       return;
     }
-    const result = register({
-      login: values.login,
-      email: values.email,
+
+    setSubmitting(true);
+    const result = await apiRegisterUser({
+      name: values.login.trim(),
+      email: values.email.trim(),
       password: values.password,
     });
+    setSubmitting(false);
+
     if (!result.ok) {
-      setStatus(result.error);
-      focusField('login');
+      setErrors((current) => ({ ...current, ...result.fieldErrors }));
+      setStatus(result.message);
+      if (!Object.keys(result.fieldErrors).length) {
+        focusField('login');
+      } else {
+        focusField(Object.keys(result.fieldErrors)[0] ?? 'login');
+      }
       return;
     }
-    navigate('/cabinet/journey', { replace: true });
+
+    // 201 не создаёт сессию: на странице входа показываем приветствие
+    // и подставляем почту как логин (бэк принимает и её)
+    navigate('/login', { state: { registeredLogin: values.email.trim() } });
   };
 
   return (
@@ -192,7 +205,7 @@ export function RegisterPage() {
           </span>
         </label>
 
-        <button className="primary-button" type="submit">
+        <button className="primary-button" type="submit" disabled={submitting}>
           Зарегистрироваться
         </button>
 
