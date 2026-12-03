@@ -17,8 +17,6 @@ type StoredUser = Profile & {
 const USERS_KEY = 'mp:users';
 const SESSION_KEY = 'mp:session';
 
-const DEFAULT_ROUTE_ID: string = 'r18';
-
 function readJson<T>(key: string, fallback: T): T {
   try {
     const raw = window.localStorage.getItem(key);
@@ -51,7 +49,6 @@ function saveUsers(users: StoredUser[]): void {
   writeJson(USERS_KEY, users);
 }
 
-export type RegisterResult = { ok: true; user: Profile } | { ok: false; error: string };
 export type LoginResult = { ok: true; user: Profile } | { ok: false; error: string };
 export type UpdateProfileResult = { ok: true; user: Profile } | { ok: false; error: string };
 
@@ -60,7 +57,6 @@ type AuthContextValue = {
   user: Profile | null;
   /** Идентификатор выбранного маршрута текущего участника (существование проверяется на месте). */
   routeId: string | null;
-  register: (input: { login: string; email: string; password: string }) => RegisterResult;
   login: (input: { login: string; password: string }) => LoginResult;
   /** Демо-восстановление доступа: всегда сообщает об отправке письма. */
   recoverAccess: (input: { email: string }) => { message: string };
@@ -95,41 +91,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ? `${user.login} — Личный кабинет · Майская прогулка`
       : 'Майская прогулка';
   }, [user]);
-
-  const register = useCallback(
-    ({ login, email, password }: { login: string; email: string; password: string }): RegisterResult => {
-      const normalizedLogin = sanitizeLogin(login);
-      if (!normalizedLogin) {
-        return { ok: false, error: 'Введите логин.' };
-      }
-      const normalizedEmail = email.trim();
-      if (!isValidEmail(normalizedEmail)) {
-        return { ok: false, error: 'Проверьте адрес электронной почты.' };
-      }
-      const users = loadUsers();
-      if (users.some((candidate) => candidate.login === normalizedLogin)) {
-        return { ok: false, error: 'Логин уже занят.' };
-      }
-      if (users.some((candidate) => candidate.email === normalizedEmail)) {
-        return { ok: false, error: 'Почта уже используется.' };
-      }
-      const created: StoredUser = {
-        login: normalizedLogin,
-        email: normalizedEmail,
-        password,
-        routeId: DEFAULT_ROUTE_ID,
-      };
-      saveUsers([...users, created]);
-      writeJson(SESSION_KEY, created.login);
-      setUser({ login: created.login, email: created.email });
-      setRouteIdState(created.routeId);
-      return {
-        ok: true,
-        user: { login: created.login, email: created.email },
-      };
-    },
-    [],
-  );
 
   const login = useCallback(
     ({ login, password }: { login: string; password: string }): LoginResult => {
@@ -209,14 +170,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       routeId,
-      register,
       login,
       recoverAccess,
       logout,
       setRoute,
       updateProfile,
     }),
-    [user, routeId, register, login, recoverAccess, logout, setRoute, updateProfile],
+    [user, routeId, login, recoverAccess, logout, setRoute, updateProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

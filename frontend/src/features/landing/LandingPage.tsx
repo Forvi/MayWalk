@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../auth/AuthContext';
 import { firstErrorField, validateAuthFields } from '../auth/validation';
+import { apiRegisterUser } from '../auth/registerApi';
 import { DialogCloseButton, ModalDialog } from '../../shared/components/ModalDialog';
 import { BrandMark, FlowerMark } from '../../shared/components/BrandMark';
 import { PageShell } from '../../shared/components/PageShell';
@@ -14,7 +15,8 @@ import { PasswordField } from '../../shared/components/PasswordField';
  * Вход в VK-кабинет демонстрируется диалогом (внешнего бэкенда в макете нет).
  */
 export function LandingPage() {
-  const { user, register } = useAuth();
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
   const [values, setValues] = useState({ login: '', email: '', password: '', consent: false });
   const [errors, setErrors] = useState<{
@@ -24,6 +26,7 @@ export function LandingPage() {
     consent?: string;
   }>({});
   const [feedback, setFeedback] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [vkDialogOpen, setVkDialogOpen] = useState(false);
 
   const clearError = (field: 'login' | 'email' | 'password' | 'consent') => {
@@ -31,7 +34,7 @@ export function LandingPage() {
     setFeedback('');
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFeedback('');
     const nextErrors = validateAuthFields(values, 'register');
@@ -41,19 +44,29 @@ export function LandingPage() {
       document.getElementById(`v4-${first}`)?.focus();
       return;
     }
-    const result = register({
-      login: values.login,
-      email: values.email,
+
+    setSubmitting(true);
+    const result = await apiRegisterUser({
+      name: values.login.trim(),
+      email: values.email.trim(),
       password: values.password,
     });
+    setSubmitting(false);
+
     if (!result.ok) {
-      setFeedback(result.error);
+      // ошибки доменных кодов бэкенда идут к конкретным полям,
+      // остальное — общим сообщением формы
+      setErrors((current) => ({ ...current, ...result.fieldErrors }));
+      if (!Object.keys(result.fieldErrors).length) {
+        setFeedback(result.message);
+      }
       document.getElementById('v4-login')?.focus();
       return;
     }
-    // Успех: register() открывает сессию, и вместо формы сразу
-    // показывается блок «Вы уже с нами» с явным переходом в кабинет
-    // (preview_is_explicit_separate_action из макета — без автоперехода).
+
+    // 201 не создаёт сессию: вход делаем отдельно на /login,
+    // подставляя почту как логин (бэк принимает и её)
+    navigate('/login', { state: { registeredLogin: values.email.trim() } });
   };
 
   return (
@@ -255,7 +268,7 @@ export function LandingPage() {
                 </label>
 
                 <div className="form-actions">
-                  <button className="primary-button" type="submit">
+                  <button className="primary-button" type="submit" disabled={submitting}>
                     Зарегистрироваться
                   </button>
                 </div>
