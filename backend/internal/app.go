@@ -48,9 +48,10 @@ func InitApp() (*App, error) {
 		os.Exit(1)
 	}
 
+	c := NewCORS([]string{"http://localhost:8081", "http://swagger:8081", "http://localhost:5173", "http://frontend:5173"})
 	server := &http.Server{
 		Addr:              config.Port,
-		Handler:           mux,
+		Handler:           c.Handler(mux),
 		ReadHeaderTimeout: 5 * time.Second,
 		IdleTimeout:       60 * time.Second,
 		ReadTimeout:       10 * time.Second,

@@ -8,6 +8,7 @@ import (
 	"github.com/Forvi/MayWalk/internal/auth/session"
 	mw "github.com/Forvi/MayWalk/internal/common/middleware"
 	"github.com/redis/go-redis/v9"
+	"github.com/rs/cors"
 )
 
 const (
@@ -22,6 +23,14 @@ type RouteConfig struct {
 	cache      *redis.Client
 }
 
+func NewCORS(allowedOrigins []string) *cors.Cors {
+	return cors.New(cors.Options{
+		AllowedOrigins: allowedOrigins,
+		AllowedMethods: []string{"GET", "POST", "PATCH", "DELETE", "OPTIONS"},
+		AllowedHeaders: []string{"Content-Type", "Accept", "Authorization", "X-Request-ID"},
+	})
+}
+
 func RegisterRoutes(mux *http.ServeMux, handler http.Handler, cfg *RouteConfig) {
 	authMiddleware := mw.RequireAuth(cfg.sessions, cfg.sessionCfg.Secret, cfg.logger)
 	authRateLimit := mw.RateLimit(cfg.cache, cfg.logger, authLimit)
@@ -31,11 +40,6 @@ func RegisterRoutes(mux *http.ServeMux, handler http.Handler, cfg *RouteConfig) 
 		mw.RequestID,
 		mw.RequestLog(cfg.logger),
 		mw.Recover(cfg.logger),
-		mw.CORS(
-			mw.AllowOrigins("http://localhost:8081", "http://swagger:8081"),
-			mw.AllowMethods("GET", "POST", "PATCH", "DELETE", "OPTIONS"),
-			mw.AllowHeaders("Content-Type", "Accept", "Authorization", "X-Request-ID"),
-		),
 		mw.SecureHeaders(),
 		mw.Timeout(10*time.Second),
 	)
