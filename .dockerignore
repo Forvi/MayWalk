@@ -1,8 +1,5 @@
-# Docker-контекст репозитория: в образ попадает только фронтенд.
 .git
 .gitignore
-backend
-api
 .idea
 .qodo
 frontend/node_modules

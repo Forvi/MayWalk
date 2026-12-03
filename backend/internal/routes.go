@@ -25,9 +25,10 @@ type RouteConfig struct {
 
 func NewCORS(allowedOrigins []string) *cors.Cors {
 	return cors.New(cors.Options{
-		AllowedOrigins: allowedOrigins,
-		AllowedMethods: []string{"GET", "POST", "PATCH", "DELETE", "OPTIONS"},
-		AllowedHeaders: []string{"Content-Type", "Accept", "Authorization", "X-Request-ID"},
+		AllowedOrigins:   allowedOrigins,
+		AllowedMethods:   []string{"GET", "POST", "PATCH", "DELETE", "OPTIONS"},
+		AllowedHeaders:   []string{"Content-Type", "Accept", "Authorization", "X-Request-ID"},
+		AllowCredentials: true,
 	})
 }
 
