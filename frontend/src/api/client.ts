@@ -13,8 +13,11 @@ import type { components, paths } from './schema';
  * Авторизация — сессии в cookie (session_id), поэтому credentials: include:
  * без него браузер не пришлёт cookie при кросс-доменных запросах к бэкенду.
  */
+/** Базовый адрес MayWalk API: общий для запросов клиента и ссылок-переходов (вход через Яндекс ID). */
+export const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080';
+
 export const apiClient = createClient<paths>({
-  baseUrl: import.meta.env.VITE_API_URL ?? 'http://localhost:8080',
+  baseUrl: API_BASE_URL,
   credentials: 'include',
 });
 

@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-import { PassportLayout, VkButton } from '../PassportLayout';
+import { PassportLayout } from '../PassportLayout';
+import { YandexIdButton } from '../../../shared/components/YandexIdButton';
 import { firstErrorField, validateAuthFields } from '../validation';
 import { PasswordField } from '../../../shared/components/PasswordField';
 import { apiRegisterUser } from '../registerApi';
@@ -23,7 +24,6 @@ export function RegisterPage() {
   }>({});
   const [status, setStatus] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [vkDialogOpen, setVkDialogOpen] = useState(false);
 
   const fieldRefs = {
     login: useRef<HTMLInputElement>(null),
@@ -77,11 +77,7 @@ export function RegisterPage() {
   };
 
   return (
-    <PassportLayout
-      activeTab="register"
-      vkDialogOpen={vkDialogOpen}
-      onCloseVkDialog={() => setVkDialogOpen(false)}
-    >
+    <PassportLayout activeTab="register">
       <div className="form-heading">
         <h1 id="form-title" tabIndex={-1}>
           Начнём прогулку?
@@ -89,7 +85,7 @@ export function RegisterPage() {
         <p>Создайте аккаунт, чтобы оформить участие.</p>
       </div>
 
-      <VkButton onClick={() => setVkDialogOpen(true)} />
+      <YandexIdButton />
 
       <div className="divider">
         <span>или создайте аккаунт</span>

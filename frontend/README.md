@@ -32,7 +32,7 @@ make front-run        # сборка + запуск контейнера на :8
 
 | Путь                | Страница                              | Доступ                        |
 | ------------------- | ------------------------------------- | ----------------------------- |
-| `/`                 | Лендинг: витрина + форма регистрации  | публичный                     |
+| `/`                 | Главная (заглушка до макета; переходы на вход и регистрацию) | публичный     |
 | `/login`            | Вход («паспорт»)                      | только гость (`GuestRoute`)   |
 | `/register`         | Регистрация («паспорт»)               | только гость (`GuestRoute`)   |
 | `/recovery`         | Восстановление пароля                 | только гость (`GuestRoute`)   |
@@ -41,7 +41,9 @@ make front-run        # сборка + запуск контейнера на :8
 
 Проверка авторизации: `src/app/ProtectedRoute.tsx` перекидывает гостя на `/login`, запоминая адрес возврата в `state.from`; `GuestRoute` входящего сразу ведёт в кабинет.
 
-Авторизация — демо на `localStorage` (ключи `mp:users`, `mp:session`), без бэкенда: `src/features/auth/AuthContext.tsx`. Валидация полей и формулировки ошибок перенесены из `auth-state.js` дизайнера: `src/features/auth/validation.ts`.
+Шапка и футер едины для всех страниц: `shared/components/SiteHeader.tsx` и `SiteFooter.tsx` (классы `.app-*`, стили в `styles/layout.css`) — не зависят от скина страницы. Вход через Яндекс ID — `shared/components/YandexIdButton.tsx`, обычная ссылка на `GET /user/signin/yandex` бэкенда (редирект в Яндекс; сессия ставится в cookie).
+
+Авторизация: регистрация — через реальный API (`features/auth/registerApi.ts`, `POST /user/register`, ошибки бэкенда маппятся в подсказки у полей); вход — пока демо на `localStorage` (ключи `mp:users`, `mp:session`): `src/features/auth/AuthContext.tsx`. Валидация полей синхронизирована с правилами бэкенда, формулировки ошибок — из `auth-state.js` дизайнера: `src/features/auth/validation.ts`.
 
 ## Структура
 
@@ -64,13 +66,15 @@ src/
 │   │   ├── CabinetLayout.tsx — шапка, табы, выход
 │   │   ├── components/CabinetDialogs.tsx — диалоги: маршрут / убрать / черновик
 │   │   └── pages/          — Journey (маршрут), Profile (данные)
-│   └── landing/LandingPage.tsx — лендинг-регистрация
-├── shared/components/       — PageShell (скоупы), BrandMark/FlowerMark, ModalDialog,
+│   └── home/HomePage.tsx — главная (заглушка)
+├── shared/components/       — SiteHeader/SiteFooter (единые шапка и футер), YandexIdButton,
+│                             PageShell (скоупы), BrandMark/FlowerMark, ModalDialog,
 │                             PasswordField (переключатель видимости пароля)
 ├── styles/
 │   ├── fonts.css           — @font-face (Onest, UnboundedOriginal, UnboundedLegacy)
 │   ├── global.css          — каркас документа (.page-shell)
-│   ├── controls.css        — exit-link, автономная страница 404
+│   ├── layout.css          — единые шапка и футер (.app-*) + адаптив
+│   ├── controls.css        — yandex-button, home-actions, exit-link, автономная страница 404
 │   └── pages/              — скины страниц (см. ниже)
 └── assets/
     ├── fonts/              — woff2/ttf + лицензии OFL
@@ -81,7 +85,7 @@ src/
 
 | Файл               | Скоуп CSS-правил                                          | Что оформляет                       |
 | ------------------ | --------------------------------------------------------- | ------------------------------------ |
-| `stage-original.css` | `:is([data-page="registration"], [data-page="cabinet"])` | лендинг и кабинет (UnboundedLegacy)  |
+| `stage-original.css` | `:is([data-page="registration"], [data-page="cabinet"])` | главная и кабинет (UnboundedLegacy)  |
 | `auth-original.css`  | `[data-page="auth"]`                                     | «паспорт» входа (Onest+UnboundedOriginal) |
 
 Каждая страница рендерится внутри `<PageShell page=…>` (`shared/components/PageShell.tsx`), который вешает на корневой `div` атрибут `data-page` (`registration` / `cabinet` / `auth`). Скины загружаются вместе, но не конфликтуют: у дизайнера классы повторяются между семействами страниц, изоляцию обеспечивает скоуп.

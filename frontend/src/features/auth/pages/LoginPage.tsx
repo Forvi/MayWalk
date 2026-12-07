@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
-import { PassportLayout, VkButton } from '../PassportLayout';
+import { PassportLayout } from '../PassportLayout';
+import { YandexIdButton } from '../../../shared/components/YandexIdButton';
 import { useAuth } from '../AuthContext';
 import { firstErrorField, validateAuthFields } from '../validation';
 import { PasswordField } from '../../../shared/components/PasswordField';
@@ -23,7 +24,6 @@ export function LoginPage() {
   const [values, setValues] = useState({ login: registeredLogin ?? '', password: '' });
   const [errors, setErrors] = useState<{ login?: string; password?: string }>({});
   const [status, setStatus] = useState('');
-  const [vkDialogOpen, setVkDialogOpen] = useState(false);
 
   const loginInputRef = useRef<HTMLInputElement>(null);
   const passwordInputRef = useRef<HTMLInputElement>(null);
@@ -59,11 +59,7 @@ export function LoginPage() {
   };
 
   return (
-    <PassportLayout
-      activeTab="login"
-      vkDialogOpen={vkDialogOpen}
-      onCloseVkDialog={() => setVkDialogOpen(false)}
-    >
+    <PassportLayout activeTab="login">
       <div className="form-heading">
         <h1 id="form-title" tabIndex={-1}>
           С возвращением!
@@ -76,7 +72,7 @@ export function LoginPage() {
         ) : null}
       </div>
 
-      <VkButton onClick={() => setVkDialogOpen(true)} />
+      <YandexIdButton />
 
       <div className="divider">
         <span>или по логину</span>

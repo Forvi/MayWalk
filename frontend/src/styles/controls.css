@@ -12,6 +12,69 @@ button.exit-link {
 }
 
 /*
+ * «Войти через Яндекс ID» — фирменная кнопка из набора Яндекс ID
+ * (yandex-id-button.svg, 300×44). Кнопка тянется на всю ширину контейнера
+ * за счёт чёрного фона ссылки (тот же цвет и радиус 8, что у плашки в SVG),
+ * а сам рисунок — иконка и текст — остаётся в исходном размере по центру.
+ */
+.yandex-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
+  background: #000;
+  border-radius: 8px;
+  transition: opacity 0.2s;
+}
+
+.yandex-button-image {
+  display: block;
+  width: 300px;
+  max-width: 100%;
+  height: auto;
+}
+
+.yandex-button:hover {
+  opacity: 0.88;
+}
+
+.yandex-button:focus-visible {
+  outline: 2px solid #05851b;
+  outline-offset: 2px;
+}
+
+/*
+ * Главная страница (заглушка до макета): два действия под заголовком.
+ */
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0 0 28px;
+}
+
+.home-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 12px 26px;
+  border: 1px solid currentColor;
+  color: inherit;
+  font-size: 17px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.home-actions a:hover,
+.home-actions a:focus-visible {
+  background: #fff;
+  color: #05851b;
+}
+
+/*
  * Страница «не найдено»: автономная, в зелёной палитре оригинальной
  * концепции, не зависит от скинов семейcтв страниц.
  */
