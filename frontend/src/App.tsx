@@ -3,7 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './features/auth/AuthContext';
 import { GuestRoute } from './app/GuestRoute';
 import { ProtectedRoute } from './app/ProtectedRoute';
-import { LandingPage } from './features/landing/LandingPage';
+import { HomePage } from './features/home/HomePage';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { NotFoundPage } from './app/NotFoundPage';
 import { RecoveryPage } from './features/auth/pages/RecoveryPage';
@@ -17,7 +17,7 @@ import { ProfilePage } from './features/cabinet/pages/ProfilePage';
  * Оформление — оригинальная концепция дизайнера (зелёная), без переключения тем.
  *
  * Публичные страницы:
- *   /                              — лендинг с формой регистрации
+ *   /                              — главная (заглушка до макета; вход и регистрация — отдельные страницы)
  *   /login, /register, /recovery   — «паспортные» страницы входа (только для гостей)
  * Кабинет (требуется авторизация):
  *   /cabinet/journey               — «Моя прогулка»: выбор маршрута, черновик анкеты
@@ -28,7 +28,7 @@ export function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<LandingPage />} />
+          <Route path="/" element={<HomePage />} />
           <Route
             path="/login"
             element={

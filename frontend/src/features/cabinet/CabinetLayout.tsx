@@ -1,16 +1,17 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../../features/auth/AuthContext';
-import { BrandMark } from '../../shared/components/BrandMark';
 import { PageShell } from '../../shared/components/PageShell';
+import { SiteFooter } from '../../shared/components/SiteFooter';
+import { SiteHeader } from '../../shared/components/SiteHeader';
 import { CABINET_COPY } from './content';
 
 /**
- * Каркас личного кабинета: шапка, табы «Моя прогулка» / «Профиль», выход.
+ * Каркас личного кабинета: единая шапка сайта, табы «Моя прогулка» / «Профиль», выход.
  * Разметка перенесена из cabinet-*.html дизайн-макета.
  */
 export function CabinetLayout() {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   const handleExit = () => {
@@ -20,21 +21,7 @@ export function CabinetLayout() {
 
   return (
     <PageShell page="cabinet">
-      <header className="global-header shell">
-        <Link className="brand" to="/" aria-label="Майская прогулка — главная">
-          <BrandMark />
-          <span className="brand-name">
-            майская
-            <br />
-            прогулка.
-          </span>
-        </Link>
-        <div className="header-links">
-          <a href={CABINET_COPY.externalLinks.faq} target="_blank" rel="noopener noreferrer">
-            {CABINET_COPY.externalLinks.help}
-          </a>
-        </div>
-      </header>
+      <SiteHeader signedIn={user !== null} />
 
       <nav className="cabinet-nav shell" aria-label="Личный кабинет">
         <div className="cabinet-nav-tabs" role="tablist" aria-label="Раздел кабинета">
@@ -66,17 +53,7 @@ export function CabinetLayout() {
         <Outlet />
       </main>
 
-      <footer className="site-footer shell">
-        <p>Майская прогулка · Екатеринбург</p>
-        <div className="site-footer-links">
-          <a href={CABINET_COPY.externalLinks.privacy} target="_blank" rel="noopener noreferrer">
-            Политика конфиденциальности
-          </a>
-          <a href={CABINET_COPY.externalLinks.consent} target="_blank" rel="noopener noreferrer">
-            Обработка персональных данных
-          </a>
-        </div>
-      </footer>
+      <SiteFooter />
     </PageShell>
   );
 }

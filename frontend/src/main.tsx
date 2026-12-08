@@ -7,6 +7,8 @@ import './styles/controls.css';
 import './styles/fonts.css';
 import './styles/pages/stage-original.css';
 import './styles/pages/auth-original.css';
+// единые шапка и футер — после скинов, чтобы перекрывать их наследуемые правила
+import './styles/layout.css';
 
 const container = document.getElementById('root');
 

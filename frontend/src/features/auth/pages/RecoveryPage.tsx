@@ -15,7 +15,6 @@ export function RecoveryPage() {
   const [email, setEmail] = useState('');
   const [errors, setErrors] = useState<{ email?: string }>({});
   const [status, setStatus] = useState('');
-  const [vkDialogOpen, setVkDialogOpen] = useState(false);
 
   const emailInputRef = useRef<HTMLInputElement>(null);
 
@@ -33,11 +32,7 @@ export function RecoveryPage() {
   };
 
   return (
-    <PassportLayout
-      activeTab="login"
-      vkDialogOpen={vkDialogOpen}
-      onCloseVkDialog={() => setVkDialogOpen(false)}
-    >
+    <PassportLayout activeTab="login">
       <div className="form-heading">
         <h1 id="form-title" tabIndex={-1}>
           Восстановить пароль
