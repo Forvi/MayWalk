@@ -7,6 +7,9 @@ import './styles/controls.css';
 import './styles/fonts.css';
 import './styles/pages/stage-original.css';
 import './styles/pages/auth-original.css';
+// вёрстка 2027 (public/staff) — изолирована на .walk-root, пересечений классов нет
+import './styles/pages/walk-public.css';
+import './styles/pages/walk-staff.css';
 // единые шапка и футер — после скинов, чтобы перекрывать их наследуемые правила
 import './styles/layout.css';
 
